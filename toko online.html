@@ -1,0 +1,121 @@
+<!doctype html>
+
+<html lang="id">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Toko Mufidah — Figura Vintage</title>
+  <style>
+    :root{--bg:#f6efe6;--card:#fff8f2;--accent:#8a6b4f;--muted:#b89a82}
+    *{box-sizing:border-box;font-family:system-ui,-apple-system,'Segoe UI',Roboto,'Helvetica Neue',Arial}
+    body{margin:0;background:linear-gradient(180deg,var(--bg),#efe6dc);color:#2b231f;padding:18px}
+    header{display:flex;align-items:center;gap:12px}
+    .logo{width:56px;height:56px;border-radius:8px;background:linear-gradient(135deg,#f2e9df,#e6d6c2);display:grid;place-items:center;font-weight:700;color:var(--accent);box-shadow:0 6px 18px rgba(0,0,0,.06)}
+    h1{margin:0;font-size:1.25rem}
+    p.lead{margin:4px 0 14px;color:var(--muted);font-size:.9rem}.grid{display:grid;grid-template-columns:1fr 280px;gap:18px;align-items:start}
+.products{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px}
+.card{background:var(--card);padding:12px;border-radius:10px;box-shadow:0 6px 18px rgba(43,35,31,.06);min-height:180px}
+
+.figure-img{width:100%;height:120px;border-radius:8px;background:linear-gradient(135deg,#efe7e0,#e6d9cf);display:flex;align-items:center;justify-content:center;color:var(--accent);font-weight:600}
+.meta{margin-top:8px}
+.title{font-weight:700;font-size:.98rem}
+.price{color:var(--accent);font-weight:700;margin-top:6px}
+button{margin-top:8px;background:transparent;border:1px solid var(--accent);padding:8px 10px;border-radius:8px;cursor:pointer}
+button:active{transform:translateY(1px)}
+
+aside{background:linear-gradient(180deg,#fffefc,#fff6f0);padding:12px;border-radius:10px;box-shadow:0 8px 22px rgba(43,35,31,.05)}
+.cart-empty{color:var(--muted);font-size:.95rem}
+.cart-list{margin:8px 0;display:flex;flex-direction:column;gap:8px}
+.cart-item{display:flex;justify-content:space-between;align-items:center;background:#fff;padding:8px;border-radius:8px}
+.checkout{width:100%;padding:10px;border-radius:8px;border:0;background:var(--accent);color:#fff;font-weight:700;cursor:pointer}
+
+footer{margin-top:18px;color:var(--muted);font-size:.85rem}
+@media (max-width:760px){.grid{grid-template-columns:1fr}aside{order:2}}
+
+  </style>
+</head>
+<body>
+  <header>
+    <div class="logo">M</div>
+    <div>
+      <h1>Toko Mufidah — Figura Vintage</h1>
+      <p class="lead">Figura koleksi bergaya vintage & aesthetic — limited, handmade feel.</p>
+    </div>
+  </header>  <main class="grid" style="margin-top:14px">
+    <section>
+      <div class="products" id="products">
+        <!-- product template -->
+        <article class="card" data-id="1">
+          <div class="figure-img">Figura "Luna"</div>
+          <div class="meta">
+            <div class="title">Luna — mini figura</div>
+            <div class="price">Rp 85.000</div>
+            <button onclick="addToCart(1)">Tambah ke keranjang</button>
+          </div>
+        </article><article class="card" data-id="2">
+      <div class="figure-img">Figura "Aster"</div>
+      <div class="meta">
+        <div class="title">Aster — edisi vintage</div>
+        <div class="price">Rp 95.000</div>
+        <button onclick="addToCart(2)">Tambah ke keranjang</button>
+      </div>
+    </article>
+
+    <article class="card" data-id="3">
+      <div class="figure-img">Figura "Gilda"</div>
+      <div class="meta">
+        <div class="title">Gilda — tone cokelat</div>
+        <div class="price">Rp 75.000</div>
+        <button onclick="addToCart(3)">Tambah ke keranjang</button>
+      </div>
+    </article>
+  </div>
+</section>
+
+<aside>
+  <h3>Keranjang</h3>
+  <div id="cart" class="cart-empty">Keranjang kosong.</div>
+  <div style="margin-top:12px;">
+    <button class="checkout" onclick="checkout()">Checkout</button>
+  </div>
+</aside>
+
+  </main>  <footer>Powered by A‑code — untuk catatan: ganti gambar & harga sesuai stok Mufidah.</footer>  <script>
+    const PRODUCTS = {
+      1:{id:1,name:'Luna — mini figura',price:85000},
+      2:{id:2,name:'Aster — edisi vintage',price:95000},
+      3:{id:3,name:'Gilda — tone cokelat',price:75000}
+    };
+    let cart = {};
+
+    function formatRp(n){return 'Rp '+n.toString().replace(/\B(?=(\d{3})+(?!\d))/g, '.')}
+
+    function renderCart(){
+      const el = document.getElementById('cart');
+      const ids = Object.keys(cart);
+      if(!ids.length){el.className='cart-empty';el.textContent='Keranjang kosong.';return}
+      el.className='';
+      const container = document.createElement('div');container.className='cart-list';
+      let total=0;
+      ids.forEach(id=>{
+        const p = PRODUCTS[id];
+        const qty = cart[id];
+        total += p.price*qty;
+        const item = document.createElement('div');item.className='cart-item';
+        item.innerHTML = `<div style="max-width:160px">${p.name} x${qty}</div><div style="text-align:right">${formatRp(p.price*qty)} <button style='margin-left:8px' onclick='removeOne(${id})'>-</button></div>`;
+        container.appendChild(item);
+      });
+      const tot = document.createElement('div');tot.style.marginTop='8px';tot.style.fontWeight='700';tot.textContent='Total: '+formatRp(total);
+      el.innerHTML='';el.appendChild(container);el.appendChild(tot);
+    }
+
+    function addToCart(id){cart[id]= (cart[id]||0)+1;renderCart();}
+    function removeOne(id){if(!cart[id])return;cart[id]--;if(cart[id]<=0)delete cart[id];renderCart();}
+    function checkout(){
+      if(!Object.keys(cart).length){alert('Keranjang kosong.');return}
+      const lines = Object.keys(cart).map(id=>`${PRODUCTS[id].name} x${cart[id]}`).join('\n');
+      alert('Pesanan:\n'+lines+'\n\nTotal: '+(function(){let t=0;Object.keys(cart).forEach(i=>t+=PRODUCTS[i].price*cart[i]);return formatRp(t)})());
+      cart={};renderCart();
+    }
+  </script></body>
+</html>
